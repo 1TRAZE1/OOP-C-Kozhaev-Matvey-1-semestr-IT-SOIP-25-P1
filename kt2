@@ -1,0 +1,370 @@
+using System;
+
+namespace kt2
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Point2D a = new Point2D(2, 3);
+            Point2D b = new Point2D(5, 7);
+            Console.WriteLine("Расстояние между точками: " + a.GetDistance(b));
+
+            Rectangle box = new Rectangle(6, 8);
+            Console.WriteLine("Площадь: " + box.CalcArea() + ", Периметр: " + box.CalcPerimeter());
+
+            Book novel = new Book("Метро 2033", "Дмитрий Глуховский", 2005);
+            novel.ShowBook();
+
+            ComplexNum num1 = new ComplexNum(4, 2);
+            ComplexNum num2 = new ComplexNum(1, 5);
+            Console.WriteLine("Сложение: " + num1.Sum(num2) + " | Вычитание: " + num1.Diff(num2) + " | Умножение: " + num1.Prod(num2));
+
+            Rgb pixel = new Rgb(120, 45, 200);
+            Console.WriteLine("Код цвета: " + pixel.GetHex());
+
+            MyDate today = new MyDate(10, 12, 2026);
+            Console.WriteLine("Год високосный: " + today.CheckLeap());
+
+            Vec2 vecA = new Vec2(6, 8);
+            Vec2 vecB = new Vec2(2, 1);
+            Console.WriteLine("Модуль: " + vecA.GetLength() + ", Единичный: " + vecA.GetNormalized() + ", Скаляр: " + vecA.Scalar(vecB));
+
+            Wallet w1 = new Wallet(120, 75);
+            Wallet w2 = new Wallet(45, 90);
+            Console.WriteLine("Первый кошелек больше: " + w1.IsBigger(w2));
+            Console.WriteLine("Всего денег: " + w1.AddMoney(w2) + ", Разница: " + w1.SubMoney(w2));
+
+            Triangle figure = new Triangle(new Point2D(0, 0), new Point2D(0, 6), new Point2D(8, 0));
+            Console.WriteLine("Периметр треуг.: " + figure.Perimeter() + ", Площадь треуг.: " + figure.Square());
+
+            Point3D dot1 = new Point3D(0, 2, 4);
+            Point3D dot2 = new Point3D(3, 6, 4);
+            Console.WriteLine("Дистанция в 3D: " + dot1.CalcDist(dot2));
+
+            ChessFigure bishop = new ChessFigure("Слон", "C1");
+            bishop.DoMove("F4");
+
+            CityCoord msk = new CityCoord(55.75, 37.61);
+            CityCoord spb = new CityCoord(59.93, 30.33);
+            Console.WriteLine("Путь между городами: " + Math.Round(msk.FindDistance(spb), 1) + " км");
+        }
+    }
+
+    struct Point2D
+    {
+        public double X;
+        public double Y;
+
+        public Point2D(double x, double y)
+        {
+            X = x;
+            Y = y;
+        }
+
+        public double GetDistance(Point2D target)
+        {
+            double part1 = Math.Pow(target.X - X, 2);
+            double part2 = Math.Pow(target.Y - Y, 2);
+            return Math.Sqrt(part1 + part2);
+        }
+    }
+
+    struct Rectangle
+    {
+        public double SideA;
+        public double SideB;
+
+        public Rectangle(double a, double b)
+        {
+            SideA = a;
+            SideB = b;
+        }
+
+        public double CalcArea()
+        {
+            return SideA * SideB;
+        }
+
+        public double CalcPerimeter()
+        {
+            return SideA + SideA + SideB + SideB;
+        }
+    }
+
+    struct Book
+    {
+        public string Name;
+        public string Writer;
+        public int ReleaseYear;
+
+        public Book(string name, string writer, int year)
+        {
+            Name = name;
+            Writer = writer;
+            ReleaseYear = year;
+        }
+
+        public void ShowBook()
+        {
+            Console.WriteLine("Книга: " + Name + ", автор " + Writer + " (" + ReleaseYear + ")");
+        }
+    }
+
+    struct ComplexNum
+    {
+        public double Re;
+        public double Im;
+
+        public ComplexNum(double re, double im)
+        {
+            Re = re;
+            Im = im;
+        }
+
+        public ComplexNum Sum(ComplexNum second)
+        {
+            return new ComplexNum(Re + second.Re, Im + second.Im);
+        }
+
+        public ComplexNum Diff(ComplexNum second)
+        {
+            return new ComplexNum(Re - second.Re, Im - second.Im);
+        }
+
+        public ComplexNum Prod(ComplexNum second)
+        {
+            double r = Re * second.Re - Im * second.Im;
+            double i = Re * second.Im + Im * second.Re;
+            return new ComplexNum(r, i);
+        }
+
+        public override string ToString()
+        {
+            return Re + " + " + Im + "i";
+        }
+    }
+
+    struct Rgb
+    {
+        public byte Red;
+        public byte Green;
+        public byte Blue;
+
+        public Rgb(byte r, byte g, byte b)
+        {
+            Red = r;
+            Green = g;
+            Blue = b;
+        }
+
+        public string GetHex()
+        {
+            return string.Format("#{0:X2}{1:X2}{2:X2}", Red, Green, Blue);
+        }
+    }
+
+    struct MyDate
+    {
+        public int Day;
+        public int Month;
+        public int Year;
+
+        public MyDate(int d, int m, int y)
+        {
+            Day = d;
+            Month = m;
+            Year = y;
+        }
+
+        public bool CheckLeap()
+        {
+            bool div4 = (Year % 4 == 0);
+            bool div100 = (Year % 100 == 0);
+            bool div400 = (Year % 400 == 0);
+
+            if (div400) return true;
+            if (div100) return false;
+            return div4;
+        }
+    }
+
+    struct Vec2
+    {
+        public double X;
+        public double Y;
+
+        public Vec2(double x, double y)
+        {
+            X = x;
+            Y = y;
+        }
+
+        public double GetLength()
+        {
+            return Math.Sqrt(X * X + Y * Y);
+        }
+
+        public Vec2 GetNormalized()
+        {
+            double length = GetLength();
+            if (length > 0)
+            {
+                return new Vec2(X / length, Y / length);
+            }
+            return new Vec2(0, 0);
+        }
+
+        public double Scalar(Vec2 other)
+        {
+            return X * other.X + Y * other.Y;
+        }
+
+        public override string ToString()
+        {
+            return "[" + X + "; " + Y + "]";
+        }
+    }
+
+    struct Wallet
+    {
+        public long Rub;
+        public int Kop;
+
+        public Wallet(long rub, int kop)
+        {
+            Rub = rub;
+            Kop = kop;
+
+            while (Kop >= 100)
+            {
+                Rub++;
+                Kop -= 100;
+            }
+            while (Kop < 0)
+            {
+                Rub--;
+                Kop += 100;
+            }
+        }
+
+        public Wallet AddMoney(Wallet other)
+        {
+            return new Wallet(Rub + other.Rub, Kop + other.Kop);
+        }
+
+        public Wallet SubMoney(Wallet other)
+        {
+            return new Wallet(Rub - other.Rub, Kop - other.Kop);
+        }
+
+        public bool IsBigger(Wallet other)
+        {
+            if (Rub > other.Rub) return true;
+            if (Rub < other.Rub) return false;
+            return Kop > other.Kop;
+        }
+
+        public override string ToString()
+        {
+            return Rub + " р. " + Kop + " к.";
+        }
+    }
+
+    struct Triangle
+    {
+        public Point2D P1;
+        public Point2D P2;
+        public Point2D P3;
+
+        public Triangle(Point2D p1, Point2D p2, Point2D p3)
+        {
+            P1 = p1;
+            P2 = p2;
+            P3 = p3;
+        }
+
+        public double Perimeter()
+        {
+            return P1.GetDistance(P2) + P2.GetDistance(P3) + P3.GetDistance(P1);
+        }
+
+        public double Square()
+        {
+            double side1 = P1.GetDistance(P2);
+            double side2 = P2.GetDistance(P3);
+            double side3 = P3.GetDistance(P1);
+            double halfP = (side1 + side2 + side3) / 2.0;
+
+            return Math.Sqrt(halfP * (halfP - side1) * (halfP - side2) * (halfP - side3));
+        }
+    }
+
+    struct Point3D
+    {
+        public double X;
+        public double Y;
+        public double Z;
+
+        public Point3D(double x, double y, double z)
+        {
+            X = x;
+            Y = y;
+            Z = z;
+        }
+
+        public double CalcDist(Point3D other)
+        {
+            double dx = Math.Pow(other.X - X, 2);
+            double dy = Math.Pow(other.Y - Y, 2);
+            double dz = Math.Pow(other.Z - Z, 2);
+            return Math.Sqrt(dx + dy + dz);
+        }
+    }
+
+    struct ChessFigure
+    {
+        public string Type;
+        public string Cell;
+
+        public ChessFigure(string type, string cell)
+        {
+            Type = type;
+            Cell = cell;
+        }
+
+        public void DoMove(string targetCell)
+        {
+            Console.WriteLine("Фигура " + Type + " перешла с " + Cell + " на " + targetCell);
+            Cell = targetCell;
+        }
+    }
+
+    struct CityCoord
+    {
+        public double Lat;
+        public double Lon;
+
+        public CityCoord(double lat, double lon)
+        {
+            Lat = lat;
+            Lon = lon;
+        }
+
+        public double FindDistance(CityCoord dest)
+        {
+            double radius = 6371;
+            double radLat1 = Lat * Math.PI / 180;
+            double radLat2 = dest.Lat * Math.PI / 180;
+            double deltaLat = (dest.Lat - Lat) * Math.PI / 180;
+            double deltaLon = (dest.Lon - Lon) * Math.PI / 180;
+
+            double h = Math.Sin(deltaLat / 2) * Math.Sin(deltaLat / 2) +
+                       Math.Cos(radLat1) * Math.Cos(radLat2) *
+                       Math.Sin(deltaLon / 2) * Math.Sin(deltaLon / 2);
+
+            double angle = 2 * Math.Atan2(Math.Sqrt(h), Math.Sqrt(1 - h));
+            return radius * angle;
+        }
+    }
+}
