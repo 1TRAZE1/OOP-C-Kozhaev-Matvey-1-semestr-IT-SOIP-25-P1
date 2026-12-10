@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+
+namespace kt_6
+{
+    public interface INotifier
+    {
+        void Send(string message);
+    }
+
+    class EmailNotifier : INotifier
+    {
+        public void Send(string message)
+        {
+            Console.WriteLine("Отправка на Email -> " + message);
+        }
+    }
+
+    class SmsNotifier : INotifier
+    {
+        public void Send(string message)
+        {
+            Console.WriteLine("Отправка по SMS -> " + message);
+        }
+    }
+
+    class TelegramNotifier : INotifier
+    {
+        public void Send(string message)
+        {
+            Console.WriteLine("Отправка в Telegram -> " + message);
+        }
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            List<INotifier> list = new List<INotifier>();
+            list.Add(new EmailNotifier());
+            list.Add(new SmsNotifier());
+            list.Add(new TelegramNotifier());
+
+            string text = "Проверка работы интерфейса INotifier";
+
+            foreach (INotifier item in list)
+            {
+                item.Send(text);
+            }
+
+            Console.ReadKey();
+        }
+    }
+}
