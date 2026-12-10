@@ -1,123 +1,113 @@
 using System;
 using System.Collections.Generic;
 
-namespace kt4
+namespace kt_4
 {
-    class Game
+    class Movie
     {
         public string Name;
-        public string Genre;
+        public int Minutes;
 
-        public Game(string name, string genre)
+        public Movie(string name, int minutes)
         {
             Name = name;
-            Genre = genre;
+            Minutes = minutes;
         }
     }
 
-    class PcStation
+    class Seat
     {
-        public int Id;
+        public int SeatNumber;
         public bool IsBusy;
 
-        public PcStation(int id)
+        public Seat(int number)
         {
-            Id = id;
+            SeatNumber = number;
             IsBusy = false;
         }
 
-        public bool Occupy()
+        public bool TakeSeat()
         {
-            if (IsBusy == true)
+            if (IsBusy)
             {
                 return false;
             }
             IsBusy = true;
             return true;
         }
-
-        public void Free()
-        {
-            IsBusy = false;
-        }
     }
 
-    class CyberClub
+    class CinemaHall
     {
-        public List<PcStation> Stations = new List<PcStation>();
+        public List<Seat> SeatList = new List<Seat>();
 
-        public CyberClub(int totalPcs)
+        public CinemaHall(int totalSeats)
         {
-            for (int i = 1; i <= totalPcs; i++)
+            for (int i = 1; i <= totalSeats; i++)
             {
-                Stations.Add(new PcStation(i));
+                SeatList.Add(new Seat(i));
             }
         }
 
-        public void PrintMap()
+        public void PrintHall()
         {
-            Console.Write("Свободные компьютеры: ");
-            foreach (PcStation pc in Stations)
+            foreach (Seat item in SeatList)
             {
-                if (pc.IsBusy)
+                if (item.IsBusy)
                 {
-                    Console.Write("[Занят] ");
+                    Console.Write("[Занято] ");
                 }
                 else
                 {
-                    Console.Write("[ПК-" + pc.Id + "] ");
+                    Console.Write("[" + item.SeatNumber + "] ");
                 }
             }
             Console.WriteLine();
         }
     }
 
-    class Gamer
+    class Customer
     {
-        public string Nickname;
-        public List<string> ActiveSessions = new List<string>();
+        public string UserName;
+        public List<string> Tickets = new List<string>();
 
-        public Gamer(string nickname)
+        public Customer(string name)
         {
-            Nickname = nickname;
+            UserName = name;
         }
     }
 
-    class AdminSystem
+    class BookingService
     {
-        public void StartSession(Gamer player, Game selectedGame, CyberClub club, int pcNum)
+        public void CreateBooking(Customer client, Movie film, CinemaHall hall, int seatNum)
         {
-            if (pcNum < 1 || pcNum > club.Stations.Count)
+            if (seatNum < 1 || seatNum > hall.SeatList.Count)
             {
-                Console.WriteLine("Такого компьютера нет в зале.");
+                Console.WriteLine("Такого места в зале нет.");
                 return;
             }
 
-            PcStation targetPc = club.Stations[pcNum - 1];
-            if (targetPc.Occupy())
+            Seat chosenSeat = hall.SeatList[seatNum - 1];
+            if (chosenSeat.TakeSeat())
             {
-                string record = selectedGame.Name + " (ПК №" + pcNum + ")";
-                player.ActiveSessions.Add(record);
-                Console.WriteLine("Игрок " + player.Nickname + " забронировал: " + record);
+                string info = film.Name + " (место №" + seatNum + ")";
+                client.Tickets.Add(info);
+                Console.WriteLine("Зритель " + client.UserName + " оформил билет: " + info);
             }
             else
             {
-                Console.WriteLine("Этот компьютер уже занят.");
+                Console.WriteLine("Это место уже занято.");
             }
         }
 
-        public void StopSession(Gamer player, Game selectedGame, CyberClub club, int pcNum)
+        public void CancelBooking(Customer client, Movie film, CinemaHall hall, int seatNum)
         {
-            string record = selectedGame.Name + " (ПК №" + pcNum + ")";
-            if (player.ActiveSessions.Contains(record))
+            string info = film.Name + " (место №" + seatNum + ")";
+            if (client.Tickets.Contains(info))
             {
-                player.ActiveSessions.Remove(record);
-                club.Stations[pcNum - 1].Free();
-                Console.WriteLine("Бронь успешно снята.");
-            }
-            else
-            {
-                Console.WriteLine("Активная бронь не найдена.");
+                client.Tickets.Remove(info);
+                hall.SeatList[seatNum - 1].IsBusy = false;
+                Console.WriteLine("Бронирование отменено.");
             }
         }
     }
@@ -126,43 +116,36 @@ namespace kt4
     {
         static void Main(string[] args)
         {
-            List<Game> gamesList = new List<Game>();
-            gamesList.Add(new Game("Counter-Strike 2", "Шутер"));
-            gamesList.Add(new Game("Dota 2", "MOBA"));
-            gamesList.Add(new Game("Cyberpunk 2077", "RPG"));
+            List<Movie> films = new List<Movie>();
+            films.Add(new Movie("Начало", 148));
+            films.Add(new Movie("Дюна", 155));
 
-            CyberClub club = new CyberClub(8);
-            Gamer player = new Gamer("Кирилл");
-            AdminSystem admin = new AdminSystem();
+            CinemaHall hall = new CinemaHall(8);
+            Customer client = new Customer("Дмитрий");
+            BookingService service = new BookingService();
 
-            Console.WriteLine("Доступные игры:");
-            for (int i = 0; i < gamesList.Count; i++)
+            Console.WriteLine("Сеансы на сегодня:");
+            for (int i = 0; i < films.Count; i++)
             {
-                Console.WriteLine((i + 1) + ". " + gamesList[i].Name + " [" + gamesList[i].Genre + "]");
+                Console.WriteLine((i + 1) + ". " + films[i].Name + " (" + films[i].Minutes + " мин.)");
             }
 
-            Console.Write("Выберите номер игры: ");
-            int gameIndex = int.Parse(Console.ReadLine()) - 1;
+            Console.Write("Выберите номер фильма: ");
+            int filmIndex = int.Parse(Console.ReadLine()) - 1;
 
-            if (gameIndex < 0 || gameIndex >= gamesList.Count)
-            {
-                Console.WriteLine("Неверный выбор игры.");
-                return;
-            }
+            hall.PrintHall();
+            Console.Write("Введите номер места: ");
+            int selectedSeat = int.Parse(Console.ReadLine());
 
-            club.PrintMap();
-            Console.Write("Введите номер ПК: ");
-            int pcNumber = int.Parse(Console.ReadLine());
-
-            admin.StartSession(player, gamesList[gameIndex], club, pcNumber);
-            club.PrintMap();
+            service.CreateBooking(client, films[filmIndex], hall, selectedSeat);
+            hall.PrintHall();
 
             Console.Write("Отменить бронь? (1 - да, 0 - нет): ");
-            string answer = Console.ReadLine();
-            if (answer == "1")
+            string choice = Console.ReadLine();
+            if (choice == "1")
             {
-                admin.StopSession(player, gamesList[gameIndex], club, pcNumber);
-                club.PrintMap();
+                service.CancelBooking(client, films[filmIndex], hall, selectedSeat);
+                hall.PrintHall();
             }
 
             Console.ReadKey();
