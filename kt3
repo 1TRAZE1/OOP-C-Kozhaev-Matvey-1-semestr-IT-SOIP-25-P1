@@ -1,109 +1,116 @@
 using System;
 using System.Collections.Generic;
 
-namespace kt3
+namespace kt_3
 {
-    class Employee
+    class Student
     {
-        private double rating;
+        private double mark;
         protected string fullName;
-        protected int grade;
-        internal int TabNumber;
+        protected int year;
+        internal int Id;
 
-        public Employee(int tabNum, string name, int startGrade, double startRating)
+        public Student(int id, string name, int year, double startMark)
         {
-            TabNumber = tabNum;
-            fullName = name;
-            grade = startGrade;
-            UpdateRating(startRating);
+            this.Id = id;
+            this.fullName = name;
+            this.year = year;
+            ChangeMark(startMark);
         }
 
-        public void PrintCard()
+        public void PrintStudent()
         {
-            Console.WriteLine("Таб. №" + TabNumber + " | " + fullName + ", уровень: " + grade + ", рейтинг: " + rating + " (" + GetRank() + ")");
+            Console.WriteLine("Номер: " + Id + " | " + fullName + ", " + year + " курс, балл: " + mark + " (" + GetGradeText() + ")");
         }
 
-        public void UpdateRating(double newRating)
+        public void ChangeMark(double newMark)
         {
-            if (IsValidRating(newRating))
+            if (IsValidMark(newMark))
             {
-                rating = newRating;
+                mark = newMark;
             }
             else
             {
-                Console.WriteLine("Ошибка ввода: рейтинг должен быть в пределах от 0 до 10");
+                Console.WriteLine("Ошибка: оценка должна быть в пределах от 0 до 5");
             }
         }
 
-        private bool IsValidRating(double value)
+        private bool IsValidMark(double value)
         {
-            return value >= 0 && value <= 10;
-        }
-
-        protected string GetRank()
-        {
-            if (rating >= 8.5)
+            if (value >= 0 && value <= 5)
             {
-                return "Ведущий специалист";
+                return true;
             }
-            if (rating >= 6.0)
+            return false;
+        }
+
+        protected string GetGradeText()
+        {
+            if (mark >= 4.5)
             {
-                return "Основной состав";
+                return "Отличник";
             }
-            return "Стажер";
-        }
-
-        internal void LevelUp()
-        {
-            grade++;
-        }
-    }
-
-    class Developer : Employee
-    {
-        public string MainLanguage;
-
-        public Developer(int tabNum, string name, int startGrade, double startRating, string lang)
-            : base(tabNum, name, startGrade, startRating)
-        {
-            MainLanguage = lang;
-        }
-
-        public void CheckBonus()
-        {
-            string rank = GetRank();
-            if (rank == "Ведущий специалист")
+            else if (mark >= 3.5)
             {
-                Console.WriteLine("Сотрудник " + fullName + " (уровень " + grade + ") получает премию! Стек: " + MainLanguage);
+                return "Хорошист";
             }
             else
             {
-                Console.WriteLine("Сотрудник " + fullName + " (уровень " + grade + ") работает по базовому окладу. Стек: " + MainLanguage);
+                return "Троечник";
+            }
+        }
+
+        internal void AddYear()
+        {
+            year++;
+        }
+    }
+
+    class AdvancedStudent : Student
+    {
+        public string CourseName;
+
+        public AdvancedStudent(int id, string name, int year, double startMark, string courseName)
+            : base(id, name, year, startMark)
+        {
+            CourseName = courseName;
+        }
+
+        public void ShowStipend()
+        {
+            string grade = GetGradeText();
+            if (grade == "Отличник")
+            {
+                Console.WriteLine("Студент " + fullName + " (" + year + " курс) получает повышенную стипендию! Предмет: " + CourseName);
+            }
+            else
+            {
+                Console.WriteLine("Студент " + fullName + " учится на " + year + " курсе, стипендия обычная. Предмет: " + CourseName);
             }
         }
     }
 
-    class Department
+    class StudentManager
     {
-        private List<Employee> staff = new List<Employee>();
+        private List<Student> groupList = new List<Student>();
 
-        public void Hire(Employee person)
+        public void AddStudent(Student person)
         {
-            staff.Add(person);
+            groupList.Add(person);
         }
 
-        public void RaiseGrade(int tabNum)
+        public void MoveNextCourse(int searchId)
         {
-            foreach (Employee emp in staff)
+            foreach (Student person in groupList)
             {
-                if (emp.TabNumber == tabNum)
+                if (person.Id == searchId)
                 {
-                    emp.LevelUp();
-                    Console.WriteLine("Сотрудник с номером " + emp.TabNumber + " повышен в должности.");
+                    person.AddYear();
+                    Console.WriteLine("Студент с номером " + person.Id + " переведен на следующий курс.");
                     return;
                 }
             }
-            Console.WriteLine("Сотрудник с таким номером не числится.");
+            Console.WriteLine("Студент не найден.");
         }
     }
 
@@ -111,30 +118,30 @@ namespace kt3
     {
         static void Main(string[] args)
         {
-            Employee emp1 = new Employee(501, "Дмитрий", 1, 7.5);
-            Developer dev1 = new Developer(502, "Максим", 3, 9.2, "C# / .NET");
-            Developer dev2 = new Developer(503, "Егор", 2, 7.8, "Python");
+            Student st1 = new Student(10, "Дмитрий", 2, 4.0);
+            AdvancedStudent st2 = new AdvancedStudent(11, "Максим", 2, 4.8, "Базы данных");
+            AdvancedStudent st3 = new AdvancedStudent(12, "Егор", 2, 4.1, "Компьютерные сети");
 
-            emp1.PrintCard();
-            emp1.UpdateRating(8.8);
-            emp1.PrintCard();
-
-            Console.WriteLine();
-            dev1.PrintCard();
-            dev1.CheckBonus();
+            st1.PrintStudent();
+            st1.ChangeMark(4.6);
+            st1.PrintStudent();
 
             Console.WriteLine();
-            dev2.PrintCard();
-            dev2.CheckBonus();
+            st2.PrintStudent();
+            st2.ShowStipend();
 
             Console.WriteLine();
-            Department hr = new Department();
-            hr.Hire(emp1);
-            hr.Hire(dev1);
-            hr.Hire(dev2);
+            st3.PrintStudent();
+            st3.ShowStipend();
 
-            hr.RaiseGrade(501);
-            emp1.PrintCard();
+            Console.WriteLine();
+            StudentManager manager = new StudentManager();
+            manager.AddStudent(st1);
+            manager.AddStudent(st2);
+            manager.AddStudent(st3);
+
+            manager.MoveNextCourse(10);
+            st1.PrintStudent();
 
             Console.ReadKey();
         }
