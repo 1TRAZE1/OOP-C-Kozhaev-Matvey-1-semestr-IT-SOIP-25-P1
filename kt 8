@@ -1,0 +1,74 @@
+using System;
+
+namespace kt_8
+{
+    class Box<T>
+    {
+        private T content;
+
+        public void Put(T data)
+        {
+            content = data;
+        }
+
+        public T Get()
+        {
+            return content;
+        }
+    }
+
+    class Utils
+    {
+        public static void Swap<T>(ref T left, ref T right)
+        {
+            T buffer = left;
+            left = right;
+            right = buffer;
+        }
+    }
+
+    class Pair<T1, T2>
+    {
+        public T1 Left;
+        public T2 Right;
+
+        public Pair(T1 leftVal, T2 rightVal)
+        {
+            Left = leftVal;
+            Right = rightVal;
+        }
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Box<int> numberBox = new Box<int>();
+            numberBox.Put(100);
+            Console.WriteLine("В числовой коробке лежит: " + numberBox.Get());
+
+            Box<string> textBox = new Box<string>();
+            textBox.Put("Изучаем дженерики");
+            Console.WriteLine("В текстовой коробке лежит: " + textBox.Get());
+
+            Console.WriteLine();
+
+            int a = 15;
+            int b = 30;
+            Utils.Swap(ref a, ref b);
+            Console.WriteLine("Числа после обмена: " + a + " и " + b);
+
+            string word1 = "Код";
+            string word2 = "Программа";
+            Utils.Swap(ref word1, ref word2);
+            Console.WriteLine("Строки после обмена: " + word1 + " и " + word2);
+
+            Console.WriteLine();
+
+            Pair<int, string> itemPair = new Pair<int, string>(7, "Отлично");
+            Console.WriteLine("Пара значений -> 1: " + itemPair.Left + ", 2: " + itemPair.Right);
+
+            Console.ReadKey();
+        }
+    }
+}
