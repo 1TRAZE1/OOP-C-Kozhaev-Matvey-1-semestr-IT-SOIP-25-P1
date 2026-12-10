@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+
+namespace kt3
+{
+    class Employee
+    {
+        private double rating;
+        protected string fullName;
+        protected int grade;
+        internal int TabNumber;
+
+        public Employee(int tabNum, string name, int startGrade, double startRating)
+        {
+            TabNumber = tabNum;
+            fullName = name;
+            grade = startGrade;
+            UpdateRating(startRating);
+        }
+
+        public void PrintCard()
+        {
+            Console.WriteLine("Таб. №" + TabNumber + " | " + fullName + ", уровень: " + grade + ", рейтинг: " + rating + " (" + GetRank() + ")");
+        }
+
+        public void UpdateRating(double newRating)
+        {
+            if (IsValidRating(newRating))
+            {
+                rating = newRating;
+            }
+            else
+            {
+                Console.WriteLine("Ошибка ввода: рейтинг должен быть в пределах от 0 до 10");
+            }
+        }
+
+        private bool IsValidRating(double value)
+        {
+            return value >= 0 && value <= 10;
+        }
+
+        protected string GetRank()
+        {
+            if (rating >= 8.5)
+            {
+                return "Ведущий специалист";
+            }
+            if (rating >= 6.0)
+            {
+                return "Основной состав";
+            }
+            return "Стажер";
+        }
+
+        internal void LevelUp()
+        {
+            grade++;
+        }
+    }
+
+    class Developer : Employee
+    {
+        public string MainLanguage;
+
+        public Developer(int tabNum, string name, int startGrade, double startRating, string lang)
+            : base(tabNum, name, startGrade, startRating)
+        {
+            MainLanguage = lang;
+        }
+
+        public void CheckBonus()
+        {
+            string rank = GetRank();
+            if (rank == "Ведущий специалист")
+            {
+                Console.WriteLine("Сотрудник " + fullName + " (уровень " + grade + ") получает премию! Стек: " + MainLanguage);
+            }
+            else
+            {
+                Console.WriteLine("Сотрудник " + fullName + " (уровень " + grade + ") работает по базовому окладу. Стек: " + MainLanguage);
+            }
+        }
+    }
+
+    class Department
+    {
+        private List<Employee> staff = new List<Employee>();
+
+        public void Hire(Employee person)
+        {
+            staff.Add(person);
+        }
+
+        public void RaiseGrade(int tabNum)
+        {
+            foreach (Employee emp in staff)
+            {
+                if (emp.TabNumber == tabNum)
+                {
+                    emp.LevelUp();
+                    Console.WriteLine("Сотрудник с номером " + emp.TabNumber + " повышен в должности.");
+                    return;
+                }
+            }
+            Console.WriteLine("Сотрудник с таким номером не числится.");
+        }
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Employee emp1 = new Employee(501, "Дмитрий", 1, 7.5);
+            Developer dev1 = new Developer(502, "Максим", 3, 9.2, "C# / .NET");
+            Developer dev2 = new Developer(503, "Егор", 2, 7.8, "Python");
+
+            emp1.PrintCard();
+            emp1.UpdateRating(8.8);
+            emp1.PrintCard();
+
+            Console.WriteLine();
+            dev1.PrintCard();
+            dev1.CheckBonus();
+
+            Console.WriteLine();
+            dev2.PrintCard();
+            dev2.CheckBonus();
+
+            Console.WriteLine();
+            Department hr = new Department();
+            hr.Hire(emp1);
+            hr.Hire(dev1);
+            hr.Hire(dev2);
+
+            hr.RaiseGrade(501);
+            emp1.PrintCard();
+
+            Console.ReadKey();
+        }
+    }
+}
