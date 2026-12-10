@@ -1,0 +1,92 @@
+using System;
+
+namespace kt1
+{
+internal class Program
+{
+public static void Main(string[] args)
+{
+ShippingMethod firstMethod = new RegularShipping("Стандартная");
+firstMethod.CalculateCost(20m);
+
+        ShippingMethod secondMethod = new FastShipping("Ускоренная");
+        secondMethod.CalculateCost(20m);
+
+        ShippingMethod thirdMethod = new OverseasShipping("Международная");
+        thirdMethod.CalculateCost(20m);
+
+        Console.WriteLine(firstMethod.ToString());
+        Console.WriteLine(secondMethod.ToString());
+        Console.WriteLine(thirdMethod.ToString());
+    }
+}
+
+abstract class ShippingMethod
+{
+    protected string title;
+    protected decimal cost;
+
+    public abstract void CalculateCost(decimal baseCost);
+
+    public string Title
+    {
+        get { return title; }
+        set
+        {
+            if (value.Length > 0 && value.Length <= 20)
+            {
+                title = value;
+            }
+        }
+    }
+
+    public decimal Cost
+    {
+        get { return cost; }
+    }
+
+    public override string ToString()
+    {
+        return "Доставка: " + Title + ", Стоимость: " + Cost + " руб.";
+    }
+}
+
+class RegularShipping : ShippingMethod
+{
+    public RegularShipping(string title)
+    {
+        Title = title;
+    }
+
+    public override void CalculateCost(decimal baseCost)
+    {
+        cost = baseCost * 1.0m;
+    }
+}
+
+class FastShipping : ShippingMethod
+{
+    public FastShipping(string title)
+    {
+        Title = title;
+    }
+
+    public override void CalculateCost(decimal baseCost)
+    {
+        cost = baseCost * 2.5m;
+    }
+}
+
+class OverseasShipping : ShippingMethod
+{
+    public OverseasShipping(string title)
+    {
+        Title = title;
+    }
+
+    public override void CalculateCost(decimal baseCost)
+    {
+        cost = baseCost * 4.0m;
+    }
+}
+}
