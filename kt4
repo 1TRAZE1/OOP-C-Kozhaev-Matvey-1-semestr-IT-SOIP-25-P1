@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+
+namespace kt4
+{
+    class Game
+    {
+        public string Name;
+        public string Genre;
+
+        public Game(string name, string genre)
+        {
+            Name = name;
+            Genre = genre;
+        }
+    }
+
+    class PcStation
+    {
+        public int Id;
+        public bool IsBusy;
+
+        public PcStation(int id)
+        {
+            Id = id;
+            IsBusy = false;
+        }
+
+        public bool Occupy()
+        {
+            if (IsBusy == true)
+            {
+                return false;
+            }
+            IsBusy = true;
+            return true;
+        }
+
+        public void Free()
+        {
+            IsBusy = false;
+        }
+    }
+
+    class CyberClub
+    {
+        public List<PcStation> Stations = new List<PcStation>();
+
+        public CyberClub(int totalPcs)
+        {
+            for (int i = 1; i <= totalPcs; i++)
+            {
+                Stations.Add(new PcStation(i));
+            }
+        }
+
+        public void PrintMap()
+        {
+            Console.Write("Свободные компьютеры: ");
+            foreach (PcStation pc in Stations)
+            {
+                if (pc.IsBusy)
+                {
+                    Console.Write("[Занят] ");
+                }
+                else
+                {
+                    Console.Write("[ПК-" + pc.Id + "] ");
+                }
+            }
+            Console.WriteLine();
+        }
+    }
+
+    class Gamer
+    {
+        public string Nickname;
+        public List<string> ActiveSessions = new List<string>();
+
+        public Gamer(string nickname)
+        {
+            Nickname = nickname;
+        }
+    }
+
+    class AdminSystem
+    {
+        public void StartSession(Gamer player, Game selectedGame, CyberClub club, int pcNum)
+        {
+            if (pcNum < 1 || pcNum > club.Stations.Count)
+            {
+                Console.WriteLine("Такого компьютера нет в зале.");
+                return;
+            }
+
+            PcStation targetPc = club.Stations[pcNum - 1];
+            if (targetPc.Occupy())
+            {
+                string record = selectedGame.Name + " (ПК №" + pcNum + ")";
+                player.ActiveSessions.Add(record);
+                Console.WriteLine("Игрок " + player.Nickname + " забронировал: " + record);
+            }
+            else
+            {
+                Console.WriteLine("Этот компьютер уже занят.");
+            }
+        }
+
+        public void StopSession(Gamer player, Game selectedGame, CyberClub club, int pcNum)
+        {
+            string record = selectedGame.Name + " (ПК №" + pcNum + ")";
+            if (player.ActiveSessions.Contains(record))
+            {
+                player.ActiveSessions.Remove(record);
+                club.Stations[pcNum - 1].Free();
+                Console.WriteLine("Бронь успешно снята.");
+            }
+            else
+            {
+                Console.WriteLine("Активная бронь не найдена.");
+            }
+        }
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            List<Game> gamesList = new List<Game>();
+            gamesList.Add(new Game("Counter-Strike 2", "Шутер"));
+            gamesList.Add(new Game("Dota 2", "MOBA"));
+            gamesList.Add(new Game("Cyberpunk 2077", "RPG"));
+
+            CyberClub club = new CyberClub(8);
+            Gamer player = new Gamer("Кирилл");
+            AdminSystem admin = new AdminSystem();
+
+            Console.WriteLine("Доступные игры:");
+            for (int i = 0; i < gamesList.Count; i++)
+            {
+                Console.WriteLine((i + 1) + ". " + gamesList[i].Name + " [" + gamesList[i].Genre + "]");
+            }
+
+            Console.Write("Выберите номер игры: ");
+            int gameIndex = int.Parse(Console.ReadLine()) - 1;
+
+            if (gameIndex < 0 || gameIndex >= gamesList.Count)
+            {
+                Console.WriteLine("Неверный выбор игры.");
+                return;
+            }
+
+            club.PrintMap();
+            Console.Write("Введите номер ПК: ");
+            int pcNumber = int.Parse(Console.ReadLine());
+
+            admin.StartSession(player, gamesList[gameIndex], club, pcNumber);
+            club.PrintMap();
+
+            Console.Write("Отменить бронь? (1 - да, 0 - нет): ");
+            string answer = Console.ReadLine();
+            if (answer == "1")
+            {
+                admin.StopSession(player, gamesList[gameIndex], club, pcNumber);
+                club.PrintMap();
+            }
+
+            Console.ReadKey();
+        }
+    }
+}
