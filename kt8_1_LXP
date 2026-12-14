@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace kt8_1_LXP
+{
+    class Book
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Author { get; set; }
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            List<Book> books = new List<Book>();
+            books.Add(new Book { Id = 1, Title = "Метро 2033", Author = "Дмитрий Глуховский" });
+            books.Add(new Book { Id = 2, Title = "Хитрый, как лис, ловкий, как тигр", Author = "Александр Бушков" });
+            books.Add(new Book { Id = 3, Title = "79 психотрюков", Author = "Игорь Рызов" });
+
+            Dictionary<int, string> rentedBooks = new Dictionary<int, string>();
+            rentedBooks.Add(1, "Матвей");
+            rentedBooks.Add(2, "Настя");
+            rentedBooks.Add(3, "Даниил");
+
+            HashSet<string> uniqueReaders = new HashSet<string>();
+            foreach (var pair in rentedBooks)
+            {
+                uniqueReaders.Add(pair.Value);
+            }
+
+            Console.WriteLine("Книги:");
+            foreach (Book b in books)
+            {
+                Console.WriteLine(b.Id + " - " + b.Title + " (" + b.Author + ")");
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Выданные книги:");
+            foreach (var pair in rentedBooks)
+            {
+                string bookTitle = "";
+                foreach (Book b in books)
+                {
+                    if (b.Id == pair.Key)
+                    {
+                        bookTitle = b.Title;
+                        break;
+                    }
+                }
+                Console.WriteLine(pair.Key + ": " + bookTitle + " -> " + pair.Value);
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Читатели:");
+            foreach (string reader in uniqueReaders)
+            {
+                Console.WriteLine(reader);
+            }
+
+            Console.ReadKey();
+        }
+    }
+}
